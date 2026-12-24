@@ -2,40 +2,141 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>Privacy Policy — unKeys</title>
+  <meta name="description" content="Privacy Policy for unKeys — 100% local offline voice input for Android.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Crect width='72' height='72' rx='18' fill='%23151515'/%3E%3Cpath transform='translate(16.5 12) scale(0.85)' fill='%231DE783' d='M10,0C15.5228,0 20,4.47715 20,10V21C20,24.2091 21.7909,26 24,26C26.2091,26 28,24.2091 28,21C28,15.4772 32.4772,11 38,11C43.5228,11 48,15.4772 48,21V35C48,40.5228 43.5228,45 38,45C32.4772,45 28,40.5228 28,35V34.9834C27.9911,31.7819 26.2036,30 24,30C21.7909,30 20,31.7909 20,35V46C20,51.5228 15.5228,56 10,56C4.47715,56 0,51.5228 0,46V10C0,4.47715 4.47715,0 10,0Z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Privacy Policy</h1>
-  <p>Last updated: December 24, 2026</p>
-  <p>unKeys is a voice input app that runs speech recognition 100% locally on your device.</p>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="unKeys home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 72 72" fill="none">
+            <g transform="translate(13.5 8)">
+              <path fill="#1DE783" d="M10,0C15.5228,0 20,4.47715 20,10V21C20,24.2091 21.7909,26 24,26C26.2091,26 28,24.2091 28,21C28,15.4772 32.4772,11 38,11C43.5228,11 48,15.4772 48,21V35C48,40.5228 43.5228,45 38,45C32.4772,45 28,40.5228 28,35V34.9834C27.9911,31.7819 26.2036,30 24,30C21.7909,30 20,31.7909 20,35V46C20,51.5228 15.5228,56 10,56C4.47715,56 0,51.5228 0,46V10C0,4.47715 4.47715,0 10,0Z"/>
+            </g>
+          </svg>
+        </span>
+        <span>unKeys</span>
+      </a>
 
-  <h2>Data Collection</h2>
-  <ul>
-    <li>No audio, dictated text, or clipboard contents are ever uploaded. Microphone input is processed strictly in memory and discarded immediately after transcription.</li>
-    <li>No accounts or ads.</li>
-    <li>Downloaded models, preferences, text rules, optional dictation history, and optional local clipboard history (used only for the in-panel clipboard view; sensitive clips marked with <code>EXTRA_IS_SENSITIVE</code> on Android 13+ are skipped) stay in private local storage with cloud backups disabled (<code>android:allowBackup="false"</code>, <code>noBackupFilesDir</code>). Both dictation history and clipboard history can be disabled in Settings.</li>
-    <li>Optional anonymous usage analytics (PostHog Cloud) can be turned off anytime in Settings -&gt; Anonymous analytics. Only anonymous metrics are sent using a random local UUID: app version, Android SDK, UI language, model ID, numeric audio duration, inference time, RTF, and word count.</li>
-  </ul>
+      <nav class="header-nav" aria-label="Primary">
+        <a href="https://github.com/unkeys-app/android">GitHub</a>
+      </nav>
+    </div>
+  </header>
 
-  <h2>Network Usage</h2>
-  <ul>
-    <li>Downloading speech models from Hugging Face (huggingface.co).</li>
-    <li>Checking for or downloading app updates from GitHub Releases (github.com), with SHA-256 verification when a digest is published.</li>
-    <li>Optional anonymous analytics via PostHog Cloud (when enabled in Settings).</li>
-  </ul>
+  <main class="container doc-main">
+    <section class="doc-header">
+      <a class="back-link" href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m15 18-6-6 6-6"/>
+        </svg>
+        <span>Back to home</span>
+      </a>
+      <h1>Privacy Policy</h1>
+      <p class="doc-meta">Last updated: December 24, 2026</p>
+      <p class="doc-lead">unKeys is a voice input app that runs speech recognition 100% locally on your device.</p>
+    </section>
 
-  <h2>Permissions</h2>
-  <ul>
-    <li><code>RECORD_AUDIO</code> — local voice input.</li>
-    <li><code>INTERNET</code> — model downloads, update checks, and optional anonymous analytics.</li>
-    <li><code>VIBRATE</code> — optional haptic feedback.</li>
-    <li><code>MODIFY_AUDIO_SETTINGS</code> — audio focus, microphone routing (headset/Bluetooth), and optional media muting during dictation.</li>
-    <li><code>FOREGROUND_SERVICE</code> / <code>FOREGROUND_SERVICE_DATA_SYNC</code> / <code>POST_NOTIFICATIONS</code> — background progress notification while downloading speech models.</li>
-    <li><code>REQUEST_INSTALL_PACKAGES</code> — installing a downloaded update APK when requested by the user.</li>
-  </ul>
+    <section class="section" aria-labelledby="data-heading">
+      <h2 class="section-label" id="data-heading">Data Collection</h2>
+      <div class="group-card">
+        <ul class="feature-list">
+          <li class="feature-row">
+            <p class="feature-desc">No audio, dictated text, or clipboard contents are ever uploaded. Microphone input is processed strictly in memory and discarded immediately after transcription.</p>
+          </li>
+          <li class="feature-row">
+            <p class="feature-desc">No accounts or ads.</p>
+          </li>
+          <li class="feature-row">
+            <p class="feature-desc">Downloaded models, preferences, text rules, optional dictation history, and optional local clipboard history (used only for the in-panel clipboard view; sensitive clips marked with <code>EXTRA_IS_SENSITIVE</code> on Android 13+ are skipped) stay in private local storage with cloud backups disabled (<code>android:allowBackup="false"</code>, <code>noBackupFilesDir</code>). Both dictation history and clipboard history can be disabled in Settings.</p>
+          </li>
+          <li class="feature-row">
+            <p class="feature-desc">Optional anonymous usage analytics (PostHog Cloud) can be turned off anytime in Settings → Anonymous analytics. Only anonymous metrics are sent using a random local UUID: app version, Android SDK, UI language, model ID, numeric audio duration, inference time, RTF, and word count.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
 
-  <h2>Contact</h2>
-  <p>Open an issue at <a href="https://github.com/unkeys-app/android/issues">github.com/unkeys-app/android/issues</a>.</p>
-  <p><a href="index.html">Back</a></p>
+    <section class="section" aria-labelledby="network-heading">
+      <h2 class="section-label" id="network-heading">Network Usage</h2>
+      <div class="group-card">
+        <ul class="feature-list">
+          <li class="feature-row">
+            <p class="feature-desc">Downloading speech models from Hugging Face (<code>huggingface.co</code>).</p>
+          </li>
+          <li class="feature-row">
+            <p class="feature-desc">Checking for or downloading app updates from GitHub Releases (<code>github.com</code>), with SHA-256 verification when a digest is published.</p>
+          </li>
+          <li class="feature-row">
+            <p class="feature-desc">Optional anonymous analytics via PostHog Cloud (when enabled in Settings).</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="permissions-heading">
+      <h2 class="section-label" id="permissions-heading">Permissions</h2>
+      <div class="group-card">
+        <ul class="feature-list">
+          <li class="feature-row">
+            <span class="feature-title"><code>RECORD_AUDIO</code></span>
+            <p class="feature-desc">Local voice input.</p>
+          </li>
+          <li class="feature-row">
+            <span class="feature-title"><code>INTERNET</code></span>
+            <p class="feature-desc">Model downloads, update checks, and optional anonymous analytics.</p>
+          </li>
+          <li class="feature-row">
+            <span class="feature-title"><code>VIBRATE</code></span>
+            <p class="feature-desc">Optional haptic feedback.</p>
+          </li>
+          <li class="feature-row">
+            <span class="feature-title"><code>MODIFY_AUDIO_SETTINGS</code></span>
+            <p class="feature-desc">Audio focus, microphone routing (headset/Bluetooth), and optional media muting during dictation.</p>
+          </li>
+          <li class="feature-row">
+            <span class="feature-title"><code>FOREGROUND_SERVICE</code> / <code>FOREGROUND_SERVICE_DATA_SYNC</code> / <code>POST_NOTIFICATIONS</code></span>
+            <p class="feature-desc">Background progress notification while downloading speech models.</p>
+          </li>
+          <li class="feature-row">
+            <span class="feature-title"><code>REQUEST_INSTALL_PACKAGES</code></span>
+            <p class="feature-desc">Installing a downloaded update APK when requested by the user.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="contact-heading">
+      <h2 class="section-label" id="contact-heading">Contact</h2>
+      <div class="group-card doc-body">
+        <p>Open an issue at <a href="https://github.com/unkeys-app/android/issues">github.com/unkeys-app/android/issues</a>.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-label="Links">
+      <div class="group-card">
+        <div class="links-row">
+          <a href="privacy.html" aria-current="page">Privacy Policy</a>
+          <a href="terms.html">Terms of Use</a>
+          <a href="licenses.html">Licenses</a>
+          <a href="https://github.com/unkeys-app/android/releases/latest">Releases</a>
+          <a class="link-support" href="https://boosty.to/qumeqa">Support on Boosty</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container site-footer">
+    <span>MIT License · Powered by sherpa-onnx</span>
+    <a href="https://github.com/qumeqa">@qumeqa</a>
+  </footer>
 </body>
 </html>
