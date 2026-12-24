@@ -6,30 +6,32 @@
 </head>
 <body>
   <h1>Privacy Policy</h1>
-  <p>Last updated: December 23, 2026</p>
+  <p>Last updated: December 24, 2026</p>
   <p>unKeys is a voice input app that runs speech recognition 100% locally on your device.</p>
 
   <h2>Data Collection</h2>
   <ul>
     <li>No audio, dictated text, or clipboard contents are ever uploaded. Microphone input is processed strictly in memory and discarded immediately after transcription.</li>
     <li>No accounts or ads.</li>
-    <li>Models, preferences, text rules, optional dictation history, and local clipboard history stay in private local storage with cloud backups disabled.</li>
+    <li>Downloaded models, preferences, text rules, optional dictation history, and optional local clipboard history (used only for the in-panel clipboard view; sensitive clips marked with <code>EXTRA_IS_SENSITIVE</code> on Android 13+ are skipped) stay in private local storage with cloud backups disabled (<code>android:allowBackup="false"</code>, <code>noBackupFilesDir</code>). Both dictation history and clipboard history can be disabled in Settings.</li>
     <li>Optional anonymous usage analytics (PostHog Cloud) can be turned off anytime in Settings -&gt; Anonymous analytics. Only anonymous metrics are sent using a random local UUID: app version, Android SDK, UI language, model ID, numeric audio duration, inference time, RTF, and word count.</li>
   </ul>
 
   <h2>Network Usage</h2>
   <ul>
     <li>Downloading speech models from Hugging Face (huggingface.co).</li>
-    <li>Checking for or downloading app updates from GitHub Releases (github.com).</li>
+    <li>Checking for or downloading app updates from GitHub Releases (github.com), with SHA-256 verification when a digest is published.</li>
     <li>Optional anonymous analytics via PostHog Cloud (when enabled in Settings).</li>
   </ul>
 
   <h2>Permissions</h2>
   <ul>
-    <li>RECORD_AUDIO — local voice input.</li>
-    <li>INTERNET — model downloads, update checks, and optional anonymous analytics.</li>
-    <li>VIBRATE — optional haptic feedback.</li>
-    <li>REQUEST_INSTALL_PACKAGES — installing a downloaded update APK when requested by the user.</li>
+    <li><code>RECORD_AUDIO</code> — local voice input.</li>
+    <li><code>INTERNET</code> — model downloads, update checks, and optional anonymous analytics.</li>
+    <li><code>VIBRATE</code> — optional haptic feedback.</li>
+    <li><code>MODIFY_AUDIO_SETTINGS</code> — audio focus, microphone routing (headset/Bluetooth), and optional media muting during dictation.</li>
+    <li><code>FOREGROUND_SERVICE</code> / <code>FOREGROUND_SERVICE_DATA_SYNC</code> / <code>POST_NOTIFICATIONS</code> — background progress notification while downloading speech models.</li>
+    <li><code>REQUEST_INSTALL_PACKAGES</code> — installing a downloaded update APK when requested by the user.</li>
   </ul>
 
   <h2>Contact</h2>
