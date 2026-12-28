@@ -542,6 +542,7 @@ h1 {
 .ime-key--menu { grid-column: 1; grid-row: 1; }
 .ime-key--period { grid-column: 7; grid-row: 1; }
 .ime-key--comma { grid-column: 7; grid-row: 2; }
+.ime-key--language { grid-column: 1; grid-row: 3; }
 .ime-key--quote { grid-column: 1; grid-row: 4; }
 .ime-key--enter { grid-column: 7; grid-row: 4; }
 .ime-key--switch { grid-column: 1; grid-row: 5; }

@@ -37,7 +37,7 @@
     <section class="hero">
       <a class="release-pill" href="https://github.com/unkeys-app/android/releases/latest">
         <span class="status-dot" aria-hidden="true"></span>
-        <span data-i18n="pill">v1.0.2 · Android 8.0+ · arm64-v8a</span>
+        <span data-i18n="pill">v1.2.0 · Android 8.0+ · arm64-v8a</span>
       </a>
 
       <h1 data-i18n="headline">Voice-only keyboard. 100% offline.</h1>
@@ -95,6 +95,12 @@
               </button>
             </div>
 
+            <button class="ime-key ime-key--language" type="button" data-key="language" aria-label="Language">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12.87,15.07l-2.54,-2.51l0.03,-0.03c1.74,-1.94 2.98,-4.17 3.71,-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5,7.92 10.44,9.75 9,11.35 8.07,10.32 7.3,9.19 6.69,8h-2c0.73,1.63 1.73,3.17 2.98,4.56l-5.09,5.02L4,19l5,-5 3.11,3.11 0.76,-2.04zM18.5,10h-2L12,22h2l1.12,-3h4.75L21,22h2l-4.5,-12zm-2.62,7l1.62,-4.33L19.12,17h-3.24z"/>
+              </svg>
+            </button>
+
             <button class="ime-key ime-key--quote" type="button" data-key='"' aria-label="Quote">&quot;</button>
 
             <button class="ime-key ime-key--enter" type="button" data-key="enter" aria-label="Enter">
@@ -134,13 +140,13 @@
           <li class="feature-row">
             <span class="feature-title" data-i18n="f1_title">Open-weight offline models</span>
             <p class="feature-desc" data-i18n="f1_desc">
-              Choose between <code>GigaAM</code>, <code>Parakeet</code>, <code>Canary</code>, <code>Fun-ASR Nano</code>, <code>SenseVoice</code>, <code>Moonshine</code>, <code>Omnilingual</code>, and <code>Whisper</code> — downloaded directly to your phone.
+              Choose between <code>GigaAM</code>, <code>Parakeet</code>, <code>Canary</code>, <code>Fun-ASR Nano</code>, <code>SenseVoice</code>, <code>Moonshine</code>, <code>Omnilingual</code>, and <code>Whisper</code> — downloaded directly with SHA-256 verification and resumable downloads.
             </p>
           </li>
           <li class="feature-row">
-            <span class="feature-title" data-i18n="f2_title">Customizable key grid</span>
+            <span class="feature-title" data-i18n="f2_title">Customizable key grid &amp; quick language</span>
             <p class="feature-desc" data-i18n="f2_desc">
-              Drag to swap, resize keys, adjust panel height, add punctuation or <code>Undo</code>, use space as a trackpad, and swipe Backspace to delete words.
+              Drag to swap, resize keys, adjust panel height, switch languages or download compatible models right from a popup, add punctuation or <code>Undo</code>, use space as a trackpad, and swipe Backspace to delete words.
             </p>
           </li>
           <li class="feature-row">
@@ -150,14 +156,20 @@
             </p>
           </li>
           <li class="feature-row">
-            <span class="feature-title" data-i18n="f4_title">Text rules &amp; local history</span>
+            <span class="feature-title" data-i18n="f4_title">Text rules, history &amp; backup</span>
             <p class="feature-desc" data-i18n="f4_desc">
-              Word replacements and regex rules with live preview. Searchable history and clipboard view with Android 13+ sensitive-clip filtering — both can be disabled.
+              Word replacements and regex rules with live preview, JSON export/import for settings and layouts, searchable history, and Android 13+ sensitive-clip filtering — history and clipboard can be disabled.
             </p>
           </li>
           <li class="feature-row">
-            <span class="feature-title" data-i18n="f5_title">Private by default</span>
+            <span class="feature-title" data-i18n="f5_title">System speech engine</span>
             <p class="feature-desc" data-i18n="f5_desc">
+              Includes an Android <code>RecognitionService</code> so launchers, note apps, Tasker, and third-party keyboards can use unKeys for 100% offline speech-to-text.
+            </p>
+          </li>
+          <li class="feature-row">
+            <span class="feature-title" data-i18n="f6_title">Private by default</span>
+            <p class="feature-desc" data-i18n="f6_desc">
               No accounts, no ads, no cloud backups. Audio, dictated text, and clipboard stay on device. Optional anonymous stats can be turned off in Settings.
             </p>
           </li>
@@ -189,7 +201,7 @@
       const i18n = {
         en: {
           title: "unKeys — Offline voice keyboard for Android",
-          pill: "v1.0.2 · Android 8.0+ · arm64-v8a",
+          pill: "v1.2.0 · Android 8.0+ · arm64-v8a",
           headline: "Voice-only keyboard. 100% offline.",
           subhead: "Minimalist dictation IME for Android powered by <code>sherpa-onnx</code>. Speech recognition runs strictly on your device — audio never leaves your phone.",
           cta_download: "Download APK",
@@ -199,19 +211,22 @@
           status_listening: "Listening…",
           status_transcribing: "Transcribing…",
           status_done: "Done · 0 bytes uploaded",
-          status_menu: "Models · Clipboard · Settings",
+          status_menu: "Model · Language · Clipboard · History · Layout · Settings",
+          status_lang: "Recognition language · switch or download models",
           preview_hint: "7×5",
           features_label: "Features",
           f1_title: "Open-weight offline models",
-          f1_desc: "Choose between <code>GigaAM</code>, <code>Parakeet</code>, <code>Canary</code>, <code>Fun-ASR Nano</code>, <code>SenseVoice</code>, <code>Moonshine</code>, <code>Omnilingual</code>, and <code>Whisper</code> — downloaded directly to your phone.",
-          f2_title: "Customizable key grid",
-          f2_desc: "Drag to swap, resize keys, adjust panel height, add punctuation or <code>Undo</code>, use space as a trackpad, and swipe Backspace to delete words.",
+          f1_desc: "Choose between <code>GigaAM</code>, <code>Parakeet</code>, <code>Canary</code>, <code>Fun-ASR Nano</code>, <code>SenseVoice</code>, <code>Moonshine</code>, <code>Omnilingual</code>, and <code>Whisper</code> — downloaded directly with SHA-256 verification and resumable downloads.",
+          f2_title: "Customizable key grid &amp; quick language",
+          f2_desc: "Drag to swap, resize keys, adjust panel height, switch languages or download compatible models right from a popup, add punctuation or <code>Undo</code>, use space as a trackpad, and swipe Backspace to delete words.",
           f3_title: "Fast dictation flow",
           f3_desc: "Hold-to-talk with drag-to-cancel, smart casing, auto-space, silence filtering, Quick Settings tile, and optional auto-switch back to your keyboard.",
-          f4_title: "Text rules & local history",
-          f4_desc: "Word replacements and regex rules with live preview. Searchable history and clipboard view with Android 13+ sensitive-clip filtering — both can be disabled.",
-          f5_title: "Private by default",
-          f5_desc: "No accounts, no ads, no cloud backups. Audio, dictated text, and clipboard stay on device. Optional anonymous stats can be turned off in Settings.",
+          f4_title: "Text rules, history &amp; backup",
+          f4_desc: "Word replacements and regex rules with live preview, JSON export/import for settings and layouts, searchable history, and Android 13+ sensitive-clip filtering — history and clipboard can be disabled.",
+          f5_title: "System speech engine",
+          f5_desc: "Includes an Android <code>RecognitionService</code> so launchers, note apps, Tasker, and third-party keyboards can use unKeys for 100% offline speech-to-text.",
+          f6_title: "Private by default",
+          f6_desc: "No accounts, no ads, no cloud backups. Audio, dictated text, and clipboard stay on device. Optional anonymous stats can be turned off in Settings.",
           links_label: "About",
           link_privacy: "Privacy Policy",
           link_terms: "Terms of Use",
@@ -228,7 +243,7 @@
         },
         ru: {
           title: "unKeys — Офлайн голосовая клавиатура для Android",
-          pill: "v1.0.2 · Android 8.0+ · arm64-v8a",
+          pill: "v1.2.0 · Android 8.0+ · arm64-v8a",
           headline: "Голосовая клавиатура. 100% офлайн.",
           subhead: "Минималистичный голосовой ввод для Android на базе <code>sherpa-onnx</code>. Распознавание речи работает локально — аудио никогда не покидает телефон.",
           cta_download: "Скачать APK",
@@ -238,19 +253,22 @@
           status_listening: "Слушаю…",
           status_transcribing: "Распознаю…",
           status_done: "Готово · 0 байт отправлено",
-          status_menu: "Модели · Буфер · Настройки",
+          status_menu: "Модель · Язык · Буфер · История · Раскладка · Настройки",
+          status_lang: "Язык распознавания · выбор или загрузка модели",
           preview_hint: "7×5",
           features_label: "Возможности",
           f1_title: "Открытые офлайн-модели",
-          f1_desc: "На выбор <code>GigaAM</code>, <code>Parakeet</code>, <code>Canary</code>, <code>Fun-ASR Nano</code>, <code>SenseVoice</code>, <code>Moonshine</code>, <code>Omnilingual</code> и <code>Whisper</code> — скачиваются прямо на телефон.",
-          f2_title: "Настраиваемая сетка клавиш",
-          f2_desc: "Перетаскивание и изменение размера, высота панели, пунктуация и <code>Undo</code>, пробел-трекпад и свайп по Backspace для удаления слова.",
+          f1_desc: "На выбор <code>GigaAM</code>, <code>Parakeet</code>, <code>Canary</code>, <code>Fun-ASR Nano</code>, <code>SenseVoice</code>, <code>Moonshine</code>, <code>Omnilingual</code> и <code>Whisper</code> — с проверкой SHA-256 и докачкой при обрыве.",
+          f2_title: "Настраиваемая сетка и быстрый язык",
+          f2_desc: "Перетаскивание и изменение размера, высота панели, выбор языка и загрузка моделей прямо в попапе, пунктуация и <code>Undo</code>, пробел-трекпад и свайп по Backspace для удаления слова.",
           f3_title: "Быстрая диктовка",
           f3_desc: "Удержание для записи с отменой свайпом, умный регистр, автопробел, фильтр тишины, плитка в шторке и автовозврат на прошлую клавиатуру.",
-          f4_title: "Правила текста и история",
-          f4_desc: "Замены слов и regex с живым предпросмотром. Поиск по истории и буфер обмена с фильтром паролей на Android 13+ — оба отключаются.",
-          f5_title: "Приватность по умолчанию",
-          f5_desc: "Никаких аккаунтов, рекламы и облачных бэкапов. Аудио, текст и буфер остаются на устройстве. Анонимную статистику можно отключить.",
+          f4_title: "Правила текста, история и бэкап",
+          f4_desc: "Замены слов и regex с живым предпросмотром, экспорт/импорт настроек и раскладки (JSON), поиск по истории и фильтр паролей на Android 13+ — история и буфер отключаются.",
+          f5_title: "Системный движок распознавания",
+          f5_desc: "Поддерживает Android <code>RecognitionService</code> — лаунчеры, заметки, Tasker и сторонние клавиатуры могут использовать unKeys для 100% офлайн-диктовки.",
+          f6_title: "Приватность по умолчанию",
+          f6_desc: "Никаких аккаунтов, рекламы и облачных бэкапов. Аудио, текст и буфер остаются на устройстве. Анонимную статистику можно отключить.",
           links_label: "О приложении",
           link_privacy: "Политика конфиденциальности",
           link_terms: "Условия использования",
@@ -338,8 +356,8 @@
         if (!keyEl || state !== "idle") return;
         const key = keyEl.dataset.key;
 
-        if (key === "menu") {
-          statusText.textContent = i18n[lang].status_menu;
+        if (key === "menu" || key === "language") {
+          statusText.textContent = i18n[lang][key === "menu" ? "status_menu" : "status_lang"];
           clearTimers();
           timers.push(setTimeout(() => {
             if (state === "idle") statusText.textContent = i18n[lang].status_ready;
