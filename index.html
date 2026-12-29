@@ -258,6 +258,8 @@
           preview_placeholder: "Tap the mic to try",
           status_ready: "Ready",
           status_listening: "Listening…",
+          status_release_cancel: "Release to cancel",
+          status_cancelled: "Cancelled",
           status_transcribing: "Transcribing…",
           status_done: "Done",
           status_menu: "Model · Language · History · Settings",
@@ -297,6 +299,8 @@
           preview_placeholder: "Нажмите микрофон",
           status_ready: "Готово",
           status_listening: "Слушаю…",
+          status_release_cancel: "Отпустите для отмены",
+          status_cancelled: "Отменено",
           status_transcribing: "Распознаю…",
           status_done: "Готово",
           status_menu: "Модель · Язык · История · Настройки",
@@ -336,6 +340,8 @@
           preview_placeholder: "Toca el micrófono",
           status_ready: "Listo",
           status_listening: "Escuchando…",
+          status_release_cancel: "Suelta para cancelar",
+          status_cancelled: "Cancelado",
           status_transcribing: "Transcribiendo…",
           status_done: "Listo",
           status_menu: "Modelo · Idioma · Historial · Ajustes",
@@ -375,6 +381,8 @@
           preview_placeholder: "Mikrofon antippen",
           status_ready: "Bereit",
           status_listening: "Hört zu…",
+          status_release_cancel: "Loslassen zum Abbrechen",
+          status_cancelled: "Abgebrochen",
           status_transcribing: "Transkribiert…",
           status_done: "Fertig",
           status_menu: "Modell · Sprache · Verlauf · Einstellungen",
@@ -414,6 +422,8 @@
           preview_placeholder: "Touchez le micro",
           status_ready: "Prêt",
           status_listening: "Écoute…",
+          status_release_cancel: "Relâchez pour annuler",
+          status_cancelled: "Annulé",
           status_transcribing: "Transcription…",
           status_done: "Terminé",
           status_menu: "Modèle · Langue · Historique · Paramètres",
@@ -453,6 +463,8 @@
           preview_placeholder: "点击麦克风体验",
           status_ready: "就绪",
           status_listening: "正在听…",
+          status_release_cancel: "松开以取消",
+          status_cancelled: "已取消",
           status_transcribing: "正在识别…",
           status_done: "完成",
           status_menu: "模型 · 语言 · 历史 · 设置",
@@ -485,10 +497,13 @@
         }
       };
 
+      const langOrder = ["en", "ru", "es", "de", "fr", "zh"];
       let lang = "en";
+      let dictLang = "en";
       let sampleIdx = 0;
       let text = "";
       let timers = [];
+      let elapsedTimer = 0;
       let state = "idle";
 
       const card = document.getElementById("preview-card");
@@ -498,12 +513,23 @@
       const clearBtn = document.getElementById("preview-clear-btn");
       const statusText = document.getElementById("preview-status-text");
       const micBtn = document.getElementById("mic-btn");
+      const backspaceBtn = card.querySelector('[data-key="backspace"]');
       const langSelect = document.getElementById("lang-select");
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       function clearTimers() {
         timers.forEach((id) => clearTimeout(id));
         timers = [];
+        if (elapsedTimer) {
+          clearInterval(elapsedTimer);
+          elapsedTimer = 0;
+        }
+      }
+
+      function readyLabel() {
+        return dictLang !== lang
+          ? `${i18n[lang].status_ready} · ${dictLang.toUpperCase()}`
+          : i18n[lang].status_ready;
       }
 
       function renderOutput() {
@@ -518,15 +544,31 @@
         }
       }
 
-      function setState(next, labelKey) {
+      function setState(next, labelKey, customText) {
         state = next;
         card.dataset.state = next;
-        statusText.textContent = i18n[lang][labelKey];
+        if (customText !== undefined) {
+          statusText.textContent = customText;
+        } else if (labelKey === "status_ready") {
+          statusText.textContent = readyLabel();
+        } else {
+          statusText.textContent = i18n[lang][labelKey];
+        }
+      }
+
+      function startElapsed(startTs) {
+        if (elapsedTimer) clearInterval(elapsedTimer);
+        elapsedTimer = setInterval(() => {
+          if (state !== "recording") return;
+          const secs = ((performance.now() - startTs) / 1000).toFixed(1);
+          statusText.textContent = `${i18n[lang].status_listening} ${secs} s`;
+        }, 100);
       }
 
       function finishDictation() {
         clearTimers();
-        const phrase = i18n[lang].samples[sampleIdx % i18n[lang].samples.length];
+        const samples = i18n[dictLang].samples;
+        const phrase = samples[sampleIdx % samples.length];
         sampleIdx += 1;
 
         if (reducedMotion) {
@@ -541,22 +583,156 @@
           text = text ? `${text} ${phrase}` : phrase;
           renderOutput();
           setState("idle", "status_done");
-        }, 380));
+        }, 360));
       }
 
-      micBtn.addEventListener("click", () => {
+      function cancelDictation() {
+        clearTimers();
+        setState("idle", "status_cancelled");
+        timers.push(setTimeout(() => {
+          if (state === "idle") setState("idle", "status_ready");
+        }, 1300));
+      }
+
+      function resetMicOffset() {
+        micBtn.classList.remove("is-dragging");
+        micBtn.style.setProperty("--dx", "0px");
+        micBtn.style.setProperty("--dy", "0px");
+      }
+
+      // Hold-to-talk + drag-to-cancel (with quick-tap fallback)
+      let micPointerId = null;
+      let micStartX = 0;
+      let micStartY = 0;
+      let micDownTs = 0;
+      let tapModeRecording = false;
+      const CANCEL_RADIUS = 48;
+
+      micBtn.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        if (state === "transcribing") return;
+
+        // Second tap while auto-recording finishes immediately
+        if (tapModeRecording && state === "recording") {
+          tapModeRecording = false;
+          finishDictation();
+          return;
+        }
+
+        e.preventDefault();
+        micPointerId = e.pointerId;
+        micStartX = e.clientX;
+        micStartY = e.clientY;
+        micDownTs = performance.now();
+        tapModeRecording = false;
+        micBtn.setPointerCapture(e.pointerId);
+        micBtn.classList.add("is-dragging");
+
+        clearTimers();
+        setState("recording", "status_listening", `${i18n[lang].status_listening} 0.0 s`);
+        startElapsed(micDownTs);
+      });
+
+      micBtn.addEventListener("pointermove", (e) => {
+        if (e.pointerId !== micPointerId) return;
+        const dx = e.clientX - micStartX;
+        const dy = e.clientY - micStartY;
+        const dist = Math.hypot(dx, dy);
+
+        // Subtle tactile follow clamped inside the key slot
+        const clamp = (v) => Math.max(-18, Math.min(18, v * 0.25));
+        micBtn.style.setProperty("--dx", `${clamp(dx).toFixed(1)}px`);
+        micBtn.style.setProperty("--dy", `${clamp(dy).toFixed(1)}px`);
+
+        if (dist > CANCEL_RADIUS) {
+          if (state !== "cancel") setState("cancel", "status_release_cancel");
+        } else if (state === "cancel") {
+          setState("recording", "status_listening");
+        }
+      });
+
+      function endMicPointer(e) {
+        if (e.pointerId !== micPointerId) return;
+        micPointerId = null;
+        resetMicOffset();
+
+        if (state === "cancel") {
+          cancelDictation();
+          return;
+        }
+        if (state !== "recording") return;
+
+        const heldMs = performance.now() - micDownTs;
+        if (heldMs >= 260) {
+          finishDictation();
+        } else {
+          // Quick tap: stay listening briefly so single click still dictates
+          tapModeRecording = true;
+          timers.push(setTimeout(() => {
+            if (tapModeRecording && state === "recording") {
+              tapModeRecording = false;
+              finishDictation();
+            }
+          }, reducedMotion ? 100 : 1050));
+        }
+      }
+
+      micBtn.addEventListener("pointerup", endMicPointer);
+      micBtn.addEventListener("pointercancel", (e) => {
+        if (e.pointerId !== micPointerId) return;
+        micPointerId = null;
+        resetMicOffset();
+        if (state === "recording" || state === "cancel") cancelDictation();
+      });
+
+      // Keyboard activation fallback (Enter / Space)
+      micBtn.addEventListener("click", (e) => {
+        if (e.detail !== 0) return;
         if (state === "transcribing") return;
         if (state === "recording") {
+          tapModeRecording = false;
           finishDictation();
           return;
         }
         clearTimers();
+        tapModeRecording = true;
         setState("recording", "status_listening");
-        timers.push(setTimeout(finishDictation, reducedMotion ? 100 : 1250));
+        timers.push(setTimeout(() => {
+          if (tapModeRecording && state === "recording") {
+            tapModeRecording = false;
+            finishDictation();
+          }
+        }, reducedMotion ? 100 : 1050));
+      });
+
+      // Backspace: tap deletes 1 char, swipe left deletes whole word
+      let bsPointerId = null;
+      let bsStartX = 0;
+
+      backspaceBtn.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        if (state !== "idle") return;
+        bsPointerId = e.pointerId;
+        bsStartX = e.clientX;
+        backspaceBtn.setPointerCapture(e.pointerId);
+      });
+
+      backspaceBtn.addEventListener("pointerup", (e) => {
+        if (e.pointerId !== bsPointerId) return;
+        bsPointerId = null;
+        if (state !== "idle") return;
+        const swipedLeft = (e.clientX - bsStartX) <= -30;
+        text = swipedLeft ? text.replace(/\s*\S+\s*$/, "") : text.slice(0, -1);
+        renderOutput();
+      });
+
+      backspaceBtn.addEventListener("pointercancel", (e) => {
+        if (e.pointerId === bsPointerId) bsPointerId = null;
       });
 
       clearBtn.addEventListener("click", () => {
         clearTimers();
+        tapModeRecording = false;
         text = "";
         setState("idle", "status_ready");
         renderOutput();
@@ -567,19 +743,34 @@
         if (!keyEl || state !== "idle") return;
         const key = keyEl.dataset.key;
 
-        if (key === "menu" || key === "language") {
-          statusText.textContent = i18n[lang][key === "menu" ? "status_menu" : "status_lang"];
+        if (key === "backspace") {
+          if (e.detail === 0) {
+            text = text.slice(0, -1);
+            renderOutput();
+          }
+          return;
+        }
+        if (key === "menu") {
+          statusText.textContent = i18n[lang].status_menu;
           clearTimers();
           timers.push(setTimeout(() => {
-            if (state === "idle") statusText.textContent = i18n[lang].status_ready;
+            if (state === "idle") setState("idle", "status_ready");
           }, 1800));
+          return;
+        }
+        if (key === "language") {
+          const nextIdx = (langOrder.indexOf(dictLang) + 1) % langOrder.length;
+          dictLang = langOrder[nextIdx];
+          clearTimers();
+          setState("idle", "status_ready", `${i18n[lang].status_lang} · ${dictLang.toUpperCase()}`);
+          timers.push(setTimeout(() => {
+            if (state === "idle") setState("idle", "status_ready");
+          }, 1600));
           return;
         }
         if (key === "clear") {
           text = "";
           setState("idle", "status_ready");
-        } else if (key === "backspace") {
-          text = text.slice(0, -1);
         } else if (key === "enter") {
           if (text) text += "\n";
         } else {
@@ -591,6 +782,7 @@
       function applyLang(next) {
         if (!i18n[next]) next = "en";
         lang = next;
+        dictLang = next;
         document.documentElement.lang = next;
         document.title = i18n[next].title;
         langSelect.value = next;
@@ -604,7 +796,7 @@
 
         renderOutput();
         if (state === "idle") {
-          statusText.textContent = i18n[next].status_ready;
+          setState("idle", "status_ready");
         }
         try { localStorage.setItem("unkeys-lang", next); } catch {}
       }

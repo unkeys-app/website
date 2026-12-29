@@ -716,6 +716,19 @@ h1 span,
   color: var(--recording);
 }
 
+.preview-card[data-state="cancel"] .preview-status-dot {
+  background-color: var(--text-subtle);
+}
+
+.preview-card[data-state="cancel"] .preview-status {
+  color: var(--text-muted);
+}
+
+.preview-card[data-state="cancel"] .preview-input {
+  border-color: var(--border-strong);
+  box-shadow: none;
+}
+
 .preview-card[data-state="transcribing"] .preview-status-dot {
   background-color: var(--brand-green);
 }
@@ -769,7 +782,11 @@ h1 span,
 .ime-key--enter { grid-column: 7; grid-row: 4; }
 .ime-key--switch { grid-column: 1; grid-row: 5; }
 .ime-key--space { grid-column: 2 / span 5; grid-row: 5; }
-.ime-key--backspace { grid-column: 7; grid-row: 5; }
+.ime-key--backspace {
+  grid-column: 7;
+  grid-row: 5;
+  touch-action: none;
+}
 
 .ime-mic-wrap {
   grid-column: 3 / span 3;
@@ -788,23 +805,32 @@ h1 span,
   display: grid;
   place-items: center;
   position: relative;
-  transition: background-color 180ms ease, color 180ms ease, transform 120ms ease, box-shadow 180ms ease;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transform: translate(var(--dx, 0px), var(--dy, 0px));
+  transition: background-color 180ms ease, color 180ms ease, transform 140ms ease, box-shadow 180ms ease;
   box-shadow: 0 0 0 0 var(--mic-ring);
 }
 
+.ime-mic.is-dragging {
+  transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
 .ime-mic:hover {
-  transform: scale(1.04);
+  transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(1.04);
   box-shadow: 0 0 0 7px var(--mic-ring);
 }
 
 .ime-mic:active {
-  transform: scale(0.96);
+  transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(0.96);
 }
 
 .ime-mic svg {
   inline-size: 40%;
   block-size: 40%;
   display: block;
+  pointer-events: none;
 }
 
 .preview-card[data-state="recording"] .ime-mic {
@@ -812,6 +838,13 @@ h1 span,
   color: #ffffff;
   box-shadow: 0 0 0 10px var(--recording-soft);
   animation: mic-pulse 1.15s ease-in-out infinite;
+}
+
+.preview-card[data-state="cancel"] .ime-mic {
+  background-color: var(--surface-hover);
+  color: var(--text-muted);
+  box-shadow: 0 0 0 2px var(--border-strong);
+  transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(0.88);
 }
 
 @keyframes mic-pulse {
