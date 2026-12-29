@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>unKeys — Offline voice keyboard for Android</title>
-  <meta name="description" content="Minimalist voice-only keyboard for Android. 100% offline speech recognition powered by sherpa-onnx.">
+  <meta name="description" content="Voice-only keyboard for Android. 100% offline speech recognition.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Crect width='72' height='72' rx='18' fill='%23151515'/%3E%3Cpath transform='translate(16.5 12) scale(0.85)' fill='%231DE783' d='M10,0C15.5228,0 20,4.47715 20,10V21C20,24.2091 21.7909,26 24,26C26.2091,26 28,24.2091 28,21C28,15.4772 32.4772,11 38,11C43.5228,11 48,15.4772 48,21V35C48,40.5228 43.5228,45 38,45C32.4772,45 28,40.5228 28,35V34.9834C27.9911,31.7819 26.2036,30 24,30C21.7909,30 20,31.7909 20,35V46C20,51.5228 15.5228,56 10,56C4.47715,56 0,51.5228 0,46V10C0,4.47715 4.47715,0 10,0Z'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/geist-cyrillic.woff2" as="font" type="font/woff2" fetchpriority="low" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -28,22 +28,27 @@
 
       <nav class="header-nav" aria-label="Primary">
         <a href="https://github.com/unkeys-app/android">GitHub</a>
-        <button class="lang-toggle" id="lang-toggle" type="button" aria-label="Switch language">RU</button>
+        <label class="lang-select-wrap" for="lang-select">
+          <span class="sr-only">Language</span>
+          <select class="lang-select" id="lang-select" name="lang" aria-label="Language">
+            <option value="en">EN · English</option>
+            <option value="ru">RU · Русский</option>
+            <option value="es">ES · Español</option>
+            <option value="de">DE · Deutsch</option>
+            <option value="fr">FR · Français</option>
+            <option value="zh">ZH · 中文</option>
+          </select>
+        </label>
       </nav>
     </div>
   </header>
 
   <main class="container">
     <section class="hero">
-      <a class="release-pill" href="https://github.com/unkeys-app/android/releases/latest">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span data-i18n="pill">v1.2.1 · Android 8.0+ · arm64-v8a</span>
-      </a>
-
-      <h1 data-i18n="headline">Voice-only keyboard. 100% offline.</h1>
+      <h1 data-i18n="headline">Voice keyboard. <span>100% offline.</span></h1>
 
       <p class="hero-copy" data-i18n="subhead">
-        Minimalist dictation IME for Android powered by <code>sherpa-onnx</code>. Speech recognition runs strictly on your device — audio never leaves your phone.
+        Speak instead of typing. Audio never leaves your phone.
       </p>
 
       <div class="hero-actions">
@@ -54,146 +59,191 @@
             <path d="M5 21h14"/>
           </svg>
           <span data-i18n="cta_download">Download APK</span>
-          <span class="btn-meta">15.7 MB</span>
         </a>
         <a class="btn btn-secondary" href="https://github.com/unkeys-app/android" data-i18n="cta_source">Source code</a>
       </div>
+
+      <p class="hero-meta">v1.2.1 · Android 8.0+ · 15.7 MB</p>
     </section>
 
-    <section aria-label="Interactive keyboard preview">
+    <section class="preview-section" aria-label="Interactive keyboard preview">
       <div class="preview-card" id="preview-card" data-state="idle">
         <div class="phone-frame">
-          <div class="phone-grabber" aria-hidden="true"></div>
-          <div class="preview-field">
-            <div class="preview-output is-placeholder" id="preview-output" aria-live="polite"><span id="preview-text" data-i18n="preview_placeholder">Tap the mic button to try offline dictation</span><span class="preview-caret" aria-hidden="true"></span></div>
-            <div class="preview-bar">
-              <span class="preview-status">
-                <span class="preview-status-dot" aria-hidden="true"></span>
-                <span id="preview-status-text" data-i18n="status_ready">Ready · local model</span>
-              </span>
-              <span data-i18n="preview_hint">7×5</span>
+          <div class="preview-app-screen">
+            <div class="phone-grabber" aria-hidden="true"></div>
+            <div class="preview-input" id="preview-input">
+              <div class="preview-output is-placeholder" id="preview-output" aria-live="polite"><span id="preview-text" data-i18n="preview_placeholder">Tap the mic to try</span><span class="preview-caret" aria-hidden="true"></span></div>
+              <button class="preview-clear-btn" type="button" id="preview-clear-btn" aria-label="Clear">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                  <path d="M18 6 6 18M6 6l12 12"/>
+                </svg>
+              </button>
             </div>
           </div>
 
-          <div class="ime-grid" role="group" aria-label="unKeys layout preview">
-            <button class="ime-key ime-key--menu" type="button" data-key="menu" aria-label="Menu">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                <path d="M5 8.5h14M5 15.5h9"/>
-              </svg>
-            </button>
+          <div class="ime-dock">
+            <span class="preview-status">
+              <span class="preview-status-dot" aria-hidden="true"></span>
+              <span id="preview-status-text" data-i18n="status_ready">Ready</span>
+            </span>
 
-            <button class="ime-key ime-key--period" type="button" data-key="." aria-label="Period">.</button>
-            <button class="ime-key ime-key--comma" type="button" data-key="," aria-label="Comma">,</button>
+            <div class="ime-grid" role="group" aria-label="unKeys layout preview">
+              <button class="ime-key ime-key--menu" type="button" data-key="menu" aria-label="Menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <path d="M5 8.5h14M5 15.5h9"/>
+                </svg>
+              </button>
 
-            <div class="ime-mic-wrap">
-              <button class="ime-mic" type="button" id="mic-btn" aria-label="Dictate">
-                <svg viewBox="0 0 72 72" fill="none" aria-hidden="true">
-                  <g transform="translate(13.5 8)">
-                    <path fill="currentColor" d="M10,0C15.5228,0 20,4.47715 20,10V21C20,24.2091 21.7909,26 24,26C26.2091,26 28,24.2091 28,21C28,15.4772 32.4772,11 38,11C43.5228,11 48,15.4772 48,21V35C48,40.5228 43.5228,45 38,45C32.4772,45 28,40.5228 28,35V34.9834C27.9911,31.7819 26.2036,30 24,30C21.7909,30 20,31.7909 20,35V46C20,51.5228 15.5228,56 10,56C4.47715,56 0,51.5228 0,46V10C0,4.47715 4.47715,0 10,0Z"/>
-                  </g>
+              <button class="ime-key ime-key--period" type="button" data-key="." aria-label="Period">.</button>
+              <button class="ime-key ime-key--comma" type="button" data-key="," aria-label="Comma">,</button>
+
+              <div class="ime-mic-wrap">
+                <button class="ime-mic" type="button" id="mic-btn" aria-label="Dictate">
+                  <svg viewBox="0 0 72 72" fill="none" aria-hidden="true">
+                    <g transform="translate(13.5 8)">
+                      <path fill="currentColor" d="M10,0C15.5228,0 20,4.47715 20,10V21C20,24.2091 21.7909,26 24,26C26.2091,26 28,24.2091 28,21C28,15.4772 32.4772,11 38,11C43.5228,11 48,15.4772 48,21V35C48,40.5228 43.5228,45 38,45C32.4772,45 28,40.5228 28,35V34.9834C27.9911,31.7819 26.2036,30 24,30C21.7909,30 20,31.7909 20,35V46C20,51.5228 15.5228,56 10,56C4.47715,56 0,51.5228 0,46V10C0,4.47715 4.47715,0 10,0Z"/>
+                    </g>
+                  </svg>
+                </button>
+              </div>
+
+              <button class="ime-key ime-key--language" type="button" data-key="language" aria-label="Language">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12.87,15.07l-2.54,-2.51l0.03,-0.03c1.74,-1.94 2.98,-4.17 3.71,-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5,7.92 10.44,9.75 9,11.35 8.07,10.32 7.3,9.19 6.69,8h-2c0.73,1.63 1.73,3.17 2.98,4.56l-5.09,5.02L4,19l5,-5 3.11,3.11 0.76,-2.04zM18.5,10h-2L12,22h2l1.12,-3h4.75L21,22h2l-4.5,-12zm-2.62,7l1.62,-4.33L19.12,17h-3.24z"/>
+                </svg>
+              </button>
+
+              <button class="ime-key ime-key--quote" type="button" data-key='"' aria-label="Quote">&quot;</button>
+
+              <button class="ime-key ime-key--enter" type="button" data-key="enter" aria-label="Enter">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M19,7v4H5.83l3.58,-3.59L8,6l-6,6 6,6 1.41,-1.41L5.83,13H21V7z"/>
+                </svg>
+              </button>
+
+              <button class="ime-key ime-key--switch" type="button" data-key="clear" aria-label="Clear preview">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M20,5H4C2.9,5 2.01,5.9 2.01,7L2,17c0,1.1 0.9,2 2,2h16c1.1,0 2,-0.9 2,-2V7C22,5.9 21.1,5 20,5zM11,8h2v2h-2V8zM11,11h2v2h-2v-2zM8,8h2v2H8V8zM8,11h2v2H8v-2zM7,13H5v-2h2V13zM7,10H5V8h2V10zM16,17H8v-2h8V17zM16,13h-2v-2h2V13zM16,10h-2V8h2V10zM19,13h-2v-2h2V13zM19,10h-2V8h2V10z"/>
+                </svg>
+              </button>
+
+              <button class="ime-key ime-key--space" type="button" data-key=" " aria-label="Space">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4,12v3a1,1 0,0 0,1 1h14a1,1 0,0 0,1 -1v-3"/>
+                </svg>
+              </button>
+
+              <button class="ime-key ime-key--backspace" type="button" data-key="backspace" aria-label="Backspace">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M22,3H7c-0.69,0 -1.23,0.35 -1.59,0.88L0,12l5.41,8.11c0.36,0.53 0.9,0.89 1.59,0.89h15c1.1,0 2,-0.9 2,-2V5C24,3.9 23.1,3 22,3zM19,15.59L17.59,17 14,13.41 10.41,17 9,15.59 12.59,12 9,8.41 10.41,7 14,10.59 17.59,7 19,8.41 15.41,12 19,15.59z"/>
                 </svg>
               </button>
             </div>
 
-            <button class="ime-key ime-key--language" type="button" data-key="language" aria-label="Language">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12.87,15.07l-2.54,-2.51l0.03,-0.03c1.74,-1.94 2.98,-4.17 3.71,-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5,7.92 10.44,9.75 9,11.35 8.07,10.32 7.3,9.19 6.69,8h-2c0.73,1.63 1.73,3.17 2.98,4.56l-5.09,5.02L4,19l5,-5 3.11,3.11 0.76,-2.04zM18.5,10h-2L12,22h2l1.12,-3h4.75L21,22h2l-4.5,-12zm-2.62,7l1.62,-4.33L19.12,17h-3.24z"/>
-              </svg>
-            </button>
-
-            <button class="ime-key ime-key--quote" type="button" data-key='"' aria-label="Quote">&quot;</button>
-
-            <button class="ime-key ime-key--enter" type="button" data-key="enter" aria-label="Enter">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M19,7v4H5.83l3.58,-3.59L8,6l-6,6 6,6 1.41,-1.41L5.83,13H21V7z"/>
-              </svg>
-            </button>
-
-            <button class="ime-key ime-key--switch" type="button" data-key="clear" aria-label="Clear preview">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M20,5H4C2.9,5 2.01,5.9 2.01,7L2,17c0,1.1 0.9,2 2,2h16c1.1,0 2,-0.9 2,-2V7C22,5.9 21.1,5 20,5zM11,8h2v2h-2V8zM11,11h2v2h-2v-2zM8,8h2v2H8V8zM8,11h2v2H8v-2zM7,13H5v-2h2V13zM7,10H5V8h2V10zM16,17H8v-2h8V17zM16,13h-2v-2h2V13zM16,10h-2V8h2V10zM19,13h-2v-2h2V13zM19,10h-2V8h2V10z"/>
-              </svg>
-            </button>
-
-            <button class="ime-key ime-key--space" type="button" data-key=" " aria-label="Space">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4,12v3a1,1 0,0 0,1 1h14a1,1 0,0 0,1 -1v-3"/>
-              </svg>
-            </button>
-
-            <button class="ime-key ime-key--backspace" type="button" data-key="backspace" aria-label="Backspace">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M22,3H7c-0.69,0 -1.23,0.35 -1.59,0.88L0,12l5.41,8.11c0.36,0.53 0.9,0.89 1.59,0.89h15c1.1,0 2,-0.9 2,-2V5C24,3.9 23.1,3 22,3zM19,15.59L17.59,17 14,13.41 10.41,17 9,15.59 12.59,12 9,8.41 10.41,7 14,10.59 17.59,7 19,8.41 15.41,12 19,15.59z"/>
-              </svg>
-            </button>
+            <div class="phone-home-bar" aria-hidden="true"></div>
           </div>
-
-          <div class="phone-home-bar" aria-hidden="true"></div>
         </div>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="features-heading">
-      <h2 class="section-label" id="features-heading" data-i18n="features_label">Features</h2>
-      <div class="group-card">
-        <ul class="feature-list">
-          <li class="feature-row">
-            <span class="feature-title" data-i18n="f1_title">Open-weight offline models</span>
-            <p class="feature-desc" data-i18n="f1_desc">
-              Choose between <code>GigaAM</code>, <code>Parakeet</code>, <code>Canary</code>, <code>Fun-ASR Nano</code>, <code>SenseVoice</code>, <code>Moonshine</code>, <code>Omnilingual</code>, and <code>Whisper</code> — downloaded directly with SHA-256 verification and resumable downloads.
-            </p>
-          </li>
-          <li class="feature-row">
-            <span class="feature-title" data-i18n="f2_title">Customizable key grid &amp; quick language</span>
-            <p class="feature-desc" data-i18n="f2_desc">
-              Drag to swap, resize keys, adjust panel height, switch languages or download compatible models right from a popup, add punctuation or <code>Undo</code>, use space as a trackpad, and swipe Backspace to delete words.
-            </p>
-          </li>
-          <li class="feature-row">
-            <span class="feature-title" data-i18n="f3_title">Fast dictation flow</span>
-            <p class="feature-desc" data-i18n="f3_desc">
-              Hold-to-talk with drag-to-cancel, smart casing, auto-space, silence filtering, Quick Settings tile, and optional auto-switch back to your keyboard.
-            </p>
-          </li>
-          <li class="feature-row">
-            <span class="feature-title" data-i18n="f4_title">Text rules, history &amp; backup</span>
-            <p class="feature-desc" data-i18n="f4_desc">
-              Word replacements and regex rules with live preview, JSON export/import for settings and layouts, searchable history, and Android 13+ sensitive-clip filtering — history and clipboard can be disabled.
-            </p>
-          </li>
-          <li class="feature-row">
-            <span class="feature-title" data-i18n="f5_title">System speech engine</span>
-            <p class="feature-desc" data-i18n="f5_desc">
-              Includes an Android <code>RecognitionService</code> so launchers, note apps, Tasker, and third-party keyboards can use unKeys for 100% offline speech-to-text.
-            </p>
-          </li>
-          <li class="feature-row">
-            <span class="feature-title" data-i18n="f6_title">Private by default</span>
-            <p class="feature-desc" data-i18n="f6_desc">
-              No accounts, no ads, no cloud backups. Audio, dictated text, and clipboard stay on device. Optional anonymous stats can be turned off in Settings.
-            </p>
-          </li>
-        </ul>
+    <section class="statement">
+      <p class="statement-lead" data-i18n="statement">
+        No cloud. No accounts. No ads. <span>Recognition runs on your phone, even in airplane mode.</span>
+      </p>
+    </section>
+
+    <section aria-label="Numbers">
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-value">0 B</span>
+          <span class="metric-label" data-i18n="m1_label">Uploaded</span>
+        </div>
+        <div class="metric">
+          <span class="metric-value">14</span>
+          <span class="metric-label" data-i18n="m2_label">Offline models</span>
+        </div>
+        <div class="metric">
+          <span class="metric-value">1600+</span>
+          <span class="metric-label" data-i18n="m3_label">Languages</span>
+        </div>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="links-heading">
-      <h2 class="section-label" id="links-heading" data-i18n="links_label">About</h2>
-      <div class="group-card">
-        <div class="links-row">
-          <a href="privacy.html" data-i18n="link_privacy">Privacy Policy</a>
-          <a href="terms.html" data-i18n="link_terms">Terms of Use</a>
-          <a href="licenses.html" data-i18n="link_licenses">Licenses</a>
-          <a href="https://github.com/unkeys-app/android/releases/latest" data-i18n="link_releases">Releases</a>
-          <a class="link-support" href="https://boosty.to/qumeqa" data-i18n="link_support">Support on Boosty</a>
-        </div>
+    <section class="models-strip" aria-label="Models">
+      <p class="models-caption" data-i18n="models_caption">Pick a model in the app. Switch anytime.</p>
+      <div class="models-names">
+        <span>GigaAM</span>
+        <span>Parakeet</span>
+        <span>Canary</span>
+        <span>Whisper</span>
+        <span>SenseVoice</span>
+        <span>Fun-ASR Nano</span>
+        <span>Moonshine</span>
+        <span>Omnilingual</span>
       </div>
+    </section>
+
+    <section class="rows" aria-label="Features">
+      <div class="row">
+        <h2 class="row-title" data-i18n="r1_title">Hold to talk</h2>
+        <p class="row-desc" data-i18n="r1_desc">Release to insert text. Swipe to cancel.</p>
+      </div>
+      <div class="row">
+        <h2 class="row-title" data-i18n="r2_title">Custom layout</h2>
+        <p class="row-desc" data-i18n="r2_desc">Move and resize keys. Swipe Backspace to delete words.</p>
+      </div>
+      <div class="row">
+        <h2 class="row-title" data-i18n="r3_title">Text rules</h2>
+        <p class="row-desc" data-i18n="r3_desc">Automatic word replacements and local settings backup.</p>
+      </div>
+      <div class="row">
+        <h2 class="row-title" data-i18n="r4_title">System engine</h2>
+        <p class="row-desc" data-i18n="r4_desc">Works with notes, launchers, Tasker, and other keyboards.</p>
+      </div>
+      <div class="row">
+        <h2 class="row-title" data-i18n="r5_title">Private by default</h2>
+        <p class="row-desc" data-i18n="r5_desc">Audio stays in memory only. Open source under MIT.</p>
+      </div>
+    </section>
+
+    <section class="closing-cta" aria-label="Download">
+      <h2 class="closing-title" data-i18n="closing_title">Dictate anywhere. <span>Offline.</span></h2>
+      <a class="btn btn-primary" href="https://github.com/unkeys-app/android/releases/latest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12"/>
+          <path d="m7 10 5 5 5-5"/>
+          <path d="M5 21h14"/>
+        </svg>
+        <span data-i18n="cta_download">Download APK</span>
+      </a>
     </section>
   </main>
 
-  <footer class="container site-footer">
-    <span data-i18n="footer_left">MIT License · Powered by sherpa-onnx</span>
-    <a href="https://github.com/qumeqa">@qumeqa</a>
+  <footer class="container site-footer" id="site-footer">
+    <div class="footer-wave" id="footer-wave" role="button" tabindex="0" aria-label="Interactive waveform"></div>
+
+    <div class="footer-bar">
+      <div class="footer-links">
+        <a href="privacy.html" data-i18n="link_privacy">Privacy</a>
+        <a href="terms.html" data-i18n="link_terms">Terms</a>
+        <a href="licenses.html" data-i18n="link_licenses">Licenses</a>
+        <a href="https://boosty.to/qumeqa" data-i18n="link_support">Support</a>
+      </div>
+      <div class="footer-controls">
+        <a href="https://github.com/qumeqa">@qumeqa</a>
+        <button class="footer-icon-btn" type="button" id="theme-toggle" aria-label="Toggle theme" title="Toggle theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-17.07 7.07 1.41-1.41m11.32-11.32 1.41-1.41"/>
+          </svg>
+        </button>
+        <button class="footer-icon-btn" type="button" id="back-to-top" aria-label="Back to top" title="Back to top">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 19V5m-6 6 6-6 6 6"/>
+          </svg>
+        </button>
+      </div>
+    </div>
   </footer>
 
   <script>
@@ -201,87 +251,237 @@
       const i18n = {
         en: {
           title: "unKeys — Offline voice keyboard for Android",
-          pill: "v1.2.1 · Android 8.0+ · arm64-v8a",
-          headline: "Voice-only keyboard. 100% offline.",
-          subhead: "Minimalist dictation IME for Android powered by <code>sherpa-onnx</code>. Speech recognition runs strictly on your device — audio never leaves your phone.",
+          headline: "Voice keyboard. <span>100% offline.</span>",
+          subhead: "Speak instead of typing. Audio never leaves your phone.",
           cta_download: "Download APK",
           cta_source: "Source code",
-          preview_placeholder: "Tap the mic button to try offline dictation",
-          status_ready: "Ready · local model",
+          preview_placeholder: "Tap the mic to try",
+          status_ready: "Ready",
           status_listening: "Listening…",
           status_transcribing: "Transcribing…",
-          status_done: "Done · 0 bytes uploaded",
-          status_menu: "Model · Language · Clipboard · History · Layout · Settings",
-          status_lang: "Recognition language · switch or download models",
-          preview_hint: "7×5",
-          features_label: "Features",
-          f1_title: "Open-weight offline models",
-          f1_desc: "Choose between <code>GigaAM</code>, <code>Parakeet</code>, <code>Canary</code>, <code>Fun-ASR Nano</code>, <code>SenseVoice</code>, <code>Moonshine</code>, <code>Omnilingual</code>, and <code>Whisper</code> — downloaded directly with SHA-256 verification and resumable downloads.",
-          f2_title: "Customizable key grid &amp; quick language",
-          f2_desc: "Drag to swap, resize keys, adjust panel height, switch languages or download compatible models right from a popup, add punctuation or <code>Undo</code>, use space as a trackpad, and swipe Backspace to delete words.",
-          f3_title: "Fast dictation flow",
-          f3_desc: "Hold-to-talk with drag-to-cancel, smart casing, auto-space, silence filtering, Quick Settings tile, and optional auto-switch back to your keyboard.",
-          f4_title: "Text rules, history &amp; backup",
-          f4_desc: "Word replacements and regex rules with live preview, JSON export/import for settings and layouts, searchable history, and Android 13+ sensitive-clip filtering — history and clipboard can be disabled.",
-          f5_title: "System speech engine",
-          f5_desc: "Includes an Android <code>RecognitionService</code> so launchers, note apps, Tasker, and third-party keyboards can use unKeys for 100% offline speech-to-text.",
-          f6_title: "Private by default",
-          f6_desc: "No accounts, no ads, no cloud backups. Audio, dictated text, and clipboard stay on device. Optional anonymous stats can be turned off in Settings.",
-          links_label: "About",
-          link_privacy: "Privacy Policy",
-          link_terms: "Terms of Use",
+          status_done: "Done",
+          status_menu: "Model · Language · History · Settings",
+          status_lang: "Switch language or model",
+          statement: "No cloud. No accounts. No ads. <span>Recognition runs on your phone, even in airplane mode.</span>",
+          m1_label: "Uploaded",
+          m2_label: "Offline models",
+          m3_label: "Languages",
+          models_caption: "Pick a model in the app. Switch anytime.",
+          r1_title: "Hold to talk",
+          r1_desc: "Release to insert text. Swipe to cancel.",
+          r2_title: "Custom layout",
+          r2_desc: "Move and resize keys. Swipe Backspace to delete words.",
+          r3_title: "Text rules",
+          r3_desc: "Automatic word replacements and local settings backup.",
+          r4_title: "System engine",
+          r4_desc: "Works with notes, launchers, Tasker, and other keyboards.",
+          r5_title: "Private by default",
+          r5_desc: "Audio stays in memory only. Open source under MIT.",
+          closing_title: "Dictate anywhere. <span>Offline.</span>",
+          link_privacy: "Privacy",
+          link_terms: "Terms",
           link_licenses: "Licenses",
-          link_releases: "Releases",
-          link_support: "Support on Boosty",
-          footer_left: "MIT License · Powered by sherpa-onnx",
+          link_support: "Support",
           samples: [
             "Notes transcribed offline in milliseconds.",
             "No cloud, no accounts, just voice to text.",
-            "Private dictation right inside any Android app."
-          ],
-          toggle: "RU"
+            "Private dictation in any Android app."
+          ]
         },
         ru: {
           title: "unKeys — Офлайн голосовая клавиатура для Android",
-          pill: "v1.2.1 · Android 8.0+ · arm64-v8a",
-          headline: "Голосовая клавиатура. 100% офлайн.",
-          subhead: "Минималистичный голосовой ввод для Android на базе <code>sherpa-onnx</code>. Распознавание речи работает локально — аудио никогда не покидает телефон.",
+          headline: "Голосовая клавиатура. <span>100% офлайн.</span>",
+          subhead: "Диктуйте вместо печати. Аудио не покидает телефон.",
           cta_download: "Скачать APK",
           cta_source: "Исходный код",
-          preview_placeholder: "Нажмите кнопку микрофона, чтобы попробовать ввод",
-          status_ready: "Готово · локальная модель",
+          preview_placeholder: "Нажмите микрофон",
+          status_ready: "Готово",
           status_listening: "Слушаю…",
           status_transcribing: "Распознаю…",
-          status_done: "Готово · 0 байт отправлено",
-          status_menu: "Модель · Язык · Буфер · История · Раскладка · Настройки",
-          status_lang: "Язык распознавания · выбор или загрузка модели",
-          preview_hint: "7×5",
-          features_label: "Возможности",
-          f1_title: "Открытые офлайн-модели",
-          f1_desc: "На выбор <code>GigaAM</code>, <code>Parakeet</code>, <code>Canary</code>, <code>Fun-ASR Nano</code>, <code>SenseVoice</code>, <code>Moonshine</code>, <code>Omnilingual</code> и <code>Whisper</code> — с проверкой SHA-256 и докачкой при обрыве.",
-          f2_title: "Настраиваемая сетка и быстрый язык",
-          f2_desc: "Перетаскивание и изменение размера, высота панели, выбор языка и загрузка моделей прямо в попапе, пунктуация и <code>Undo</code>, пробел-трекпад и свайп по Backspace для удаления слова.",
-          f3_title: "Быстрая диктовка",
-          f3_desc: "Удержание для записи с отменой свайпом, умный регистр, автопробел, фильтр тишины, плитка в шторке и автовозврат на прошлую клавиатуру.",
-          f4_title: "Правила текста, история и бэкап",
-          f4_desc: "Замены слов и regex с живым предпросмотром, экспорт/импорт настроек и раскладки (JSON), поиск по истории и фильтр паролей на Android 13+ — история и буфер отключаются.",
-          f5_title: "Системный движок распознавания",
-          f5_desc: "Поддерживает Android <code>RecognitionService</code> — лаунчеры, заметки, Tasker и сторонние клавиатуры могут использовать unKeys для 100% офлайн-диктовки.",
-          f6_title: "Приватность по умолчанию",
-          f6_desc: "Никаких аккаунтов, рекламы и облачных бэкапов. Аудио, текст и буфер остаются на устройстве. Анонимную статистику можно отключить.",
-          links_label: "О приложении",
-          link_privacy: "Политика конфиденциальности",
-          link_terms: "Условия использования",
+          status_done: "Готово",
+          status_menu: "Модель · Язык · История · Настройки",
+          status_lang: "Сменить язык или модель",
+          statement: "Без облака, аккаунтов и рекламы. <span>Распознавание работает прямо на телефоне, даже в авиарежиме.</span>",
+          m1_label: "В облако",
+          m2_label: "Офлайн-моделей",
+          m3_label: "Языков",
+          models_caption: "Выберите модель в приложении. Меняйте в любой момент.",
+          r1_title: "Удержание для записи",
+          r1_desc: "Отпустите, чтобы вставить текст. Свайп — отмена.",
+          r2_title: "Своя раскладка",
+          r2_desc: "Передвигайте и меняйте размер клавиш. Свайп по Backspace удаляет слово.",
+          r3_title: "Правила текста",
+          r3_desc: "Автозамены слов и локальный бэкап настроек.",
+          r4_title: "Системный движок",
+          r4_desc: "Работает с заметками, лаунчерами, Tasker и другими клавиатурами.",
+          r5_title: "Приватность по умолчанию",
+          r5_desc: "Аудио живёт только в памяти. Открытый код MIT.",
+          closing_title: "Диктуйте где угодно. <span>Офлайн.</span>",
+          link_privacy: "Приватность",
+          link_terms: "Условия",
           link_licenses: "Лицензии",
-          link_releases: "Релизы",
-          link_support: "Поддержать на Boosty",
-          footer_left: "Лицензия MIT · На базе sherpa-onnx",
+          link_support: "Поддержать",
           samples: [
             "Заметки распознаются офлайн за доли секунды.",
             "Без облака и аккаунтов — только голос в текст.",
-            "Приватная диктовка в любом приложении Android."
-          ],
-          toggle: "EN"
+            "Приватная диктовка в любом приложении."
+          ]
+        },
+        es: {
+          title: "unKeys — Teclado de voz sin conexión para Android",
+          headline: "Teclado de voz. <span>100% offline.</span>",
+          subhead: "Habla en lugar de escribir. El audio nunca sale del teléfono.",
+          cta_download: "Descargar APK",
+          cta_source: "Código fuente",
+          preview_placeholder: "Toca el micrófono",
+          status_ready: "Listo",
+          status_listening: "Escuchando…",
+          status_transcribing: "Transcribiendo…",
+          status_done: "Listo",
+          status_menu: "Modelo · Idioma · Historial · Ajustes",
+          status_lang: "Cambiar idioma o modelo",
+          statement: "Sin nube, cuentas ni anuncios. <span>El reconocimiento funciona en tu teléfono, incluso en modo avión.</span>",
+          m1_label: "Enviado",
+          m2_label: "Modelos offline",
+          m3_label: "Idiomas",
+          models_caption: "Elige un modelo en la app. Cambia cuando quieras.",
+          r1_title: "Mantén para hablar",
+          r1_desc: "Suelta para insertar texto. Desliza para cancelar.",
+          r2_title: "Diseño propio",
+          r2_desc: "Mueve y ajusta las teclas. Desliza Retroceso para borrar palabras.",
+          r3_title: "Reglas de texto",
+          r3_desc: "Reemplazos automáticos y copia local de ajustes.",
+          r4_title: "Motor del sistema",
+          r4_desc: "Funciona con notas, lanzadores, Tasker y otros teclados.",
+          r5_title: "Privado por defecto",
+          r5_desc: "El audio solo pasa por memoria. Código abierto MIT.",
+          closing_title: "Dicta donde quieras. <span>Offline.</span>",
+          link_privacy: "Privacidad",
+          link_terms: "Términos",
+          link_licenses: "Licencias",
+          link_support: "Apoyar",
+          samples: [
+            "Notas transcritas offline en milisegundos.",
+            "Sin nube ni cuentas, solo voz a texto.",
+            "Dictado privado en cualquier app."
+          ]
+        },
+        de: {
+          title: "unKeys — Offline-Sprachtastatur für Android",
+          headline: "Sprachtastatur. <span>100% offline.</span>",
+          subhead: "Sprechen statt tippen. Audio verlässt niemals dein Smartphone.",
+          cta_download: "APK laden",
+          cta_source: "Quellcode",
+          preview_placeholder: "Mikrofon antippen",
+          status_ready: "Bereit",
+          status_listening: "Hört zu…",
+          status_transcribing: "Transkribiert…",
+          status_done: "Fertig",
+          status_menu: "Modell · Sprache · Verlauf · Einstellungen",
+          status_lang: "Sprache oder Modell wechseln",
+          statement: "Keine Cloud, kein Konto, keine Werbung. <span>Die Erkennung läuft lokal auf dem Gerät — sogar im Flugmodus.</span>",
+          m1_label: "Hochgeladen",
+          m2_label: "Offline-Modelle",
+          m3_label: "Sprachen",
+          models_caption: "Modell in der App wählen. Jederzeit wechseln.",
+          r1_title: "Halten zum Sprechen",
+          r1_desc: "Loslassen zum Einfügen. Wischen zum Abbrechen.",
+          r2_title: "Eigenes Layout",
+          r2_desc: "Tasten verschieben und anpassen. Backspace-Wischen löscht Wörter.",
+          r3_title: "Textregeln",
+          r3_desc: "Automatische Ersetzungen und lokales Einstellungs-Backup.",
+          r4_title: "Systemdienst",
+          r4_desc: "Funktioniert mit Notizen, Launchern, Tasker und anderen Tastaturen.",
+          r5_title: "Standardmäßig privat",
+          r5_desc: "Audio bleibt nur im Speicher. Open Source unter MIT.",
+          closing_title: "Überall diktieren. <span>Offline.</span>",
+          link_privacy: "Datenschutz",
+          link_terms: "Bedingungen",
+          link_licenses: "Lizenzen",
+          link_support: "Unterstützen",
+          samples: [
+            "Notizen offline in Millisekunden transkribiert.",
+            "Keine Cloud, kein Konto — nur Sprache zu Text.",
+            "Privates Diktieren in jeder App."
+          ]
+        },
+        fr: {
+          title: "unKeys — Clavier vocal hors ligne pour Android",
+          headline: "Clavier vocal. <span>100% hors ligne.</span>",
+          subhead: "Parlez au lieu de taper. L’audio ne quitte jamais votre téléphone.",
+          cta_download: "Télécharger l’APK",
+          cta_source: "Code source",
+          preview_placeholder: "Touchez le micro",
+          status_ready: "Prêt",
+          status_listening: "Écoute…",
+          status_transcribing: "Transcription…",
+          status_done: "Terminé",
+          status_menu: "Modèle · Langue · Historique · Paramètres",
+          status_lang: "Changer de langue ou modèle",
+          statement: "Sans cloud, sans compte, sans pub. <span>La reconnaissance tourne sur votre téléphone, même en mode avion.</span>",
+          m1_label: "Envoyé",
+          m2_label: "Modèles locaux",
+          m3_label: "Langues",
+          models_caption: "Choisissez un modèle dans l’app. Changez quand vous voulez.",
+          r1_title: "Maintenir pour parler",
+          r1_desc: "Relâchez pour insérer le texte. Glissez pour annuler.",
+          r2_title: "Grille sur mesure",
+          r2_desc: "Déplacez et redimensionnez les touches. Glissez Effacer pour supprimer un mot.",
+          r3_title: "Règles de texte",
+          r3_desc: "Remplacements automatiques et sauvegarde locale des réglages.",
+          r4_title: "Moteur système",
+          r4_desc: "Compatible avec notes, lanceurs, Tasker et autres claviers.",
+          r5_title: "Privé par défaut",
+          r5_desc: "L’audio reste en mémoire uniquement. Open source MIT.",
+          closing_title: "Dictez partout. <span>Hors ligne.</span>",
+          link_privacy: "Confidentialité",
+          link_terms: "Conditions",
+          link_licenses: "Licences",
+          link_support: "Soutenir",
+          samples: [
+            "Notes transcrites hors ligne en quelques millisecondes.",
+            "Sans cloud ni compte, juste la voix en texte.",
+            "Dictée privée dans chaque app."
+          ]
+        },
+        zh: {
+          title: "unKeys — Android 离线语音键盘",
+          headline: "语音键盘，<span>100% 离线。</span>",
+          subhead: "开口即输入，音频永不离开手机。",
+          cta_download: "下载 APK",
+          cta_source: "源代码",
+          preview_placeholder: "点击麦克风体验",
+          status_ready: "就绪",
+          status_listening: "正在听…",
+          status_transcribing: "正在识别…",
+          status_done: "完成",
+          status_menu: "模型 · 语言 · 历史 · 设置",
+          status_lang: "切换语言或模型",
+          statement: "无云端、无账号、无广告。<span>识别完全在本地运行，飞行模式下也照常使用。</span>",
+          m1_label: "上传数据",
+          m2_label: "离线模型",
+          m3_label: "支持语言",
+          models_caption: "在应用内选择模型，随时切换。",
+          r1_title: "按住说话",
+          r1_desc: "松开插入文字，滑动取消录音。",
+          r2_title: "自定义布局",
+          r2_desc: "自由移动和调整按键，滑动退格删词。",
+          r3_title: "文本规则",
+          r3_desc: "自动替换词条，本地备份设置。",
+          r4_title: "系统语音引擎",
+          r4_desc: "兼容笔记、启动器、Tasker 和第三方键盘。",
+          r5_title: "默认私密",
+          r5_desc: "音频仅在内存中处理，MIT 协议开源。",
+          closing_title: "随时随地，<span>离线听写。</span>",
+          link_privacy: "隐私",
+          link_terms: "条款",
+          link_licenses: "许可",
+          link_support: "支持",
+          samples: [
+            "笔记在毫秒内离线转写完成。",
+            "无需云端与账号，声音即文字。",
+            "在任意应用内私密听写。"
+          ]
         }
       };
 
@@ -292,11 +492,13 @@
       let state = "idle";
 
       const card = document.getElementById("preview-card");
+      const inputBox = document.getElementById("preview-input");
       const out = document.getElementById("preview-output");
       const outText = document.getElementById("preview-text");
+      const clearBtn = document.getElementById("preview-clear-btn");
       const statusText = document.getElementById("preview-status-text");
       const micBtn = document.getElementById("mic-btn");
-      const langBtn = document.getElementById("lang-toggle");
+      const langSelect = document.getElementById("lang-select");
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       function clearTimers() {
@@ -307,9 +509,11 @@
       function renderOutput() {
         if (!text) {
           out.classList.add("is-placeholder");
+          inputBox.classList.remove("has-text");
           outText.textContent = i18n[lang].preview_placeholder;
         } else {
           out.classList.remove("is-placeholder");
+          inputBox.classList.add("has-text");
           outText.textContent = text;
         }
       }
@@ -351,6 +555,13 @@
         timers.push(setTimeout(finishDictation, reducedMotion ? 100 : 1250));
       });
 
+      clearBtn.addEventListener("click", () => {
+        clearTimers();
+        text = "";
+        setState("idle", "status_ready");
+        renderOutput();
+      });
+
       card.addEventListener("click", (e) => {
         const keyEl = e.target.closest("[data-key]");
         if (!keyEl || state !== "idle") return;
@@ -378,10 +589,11 @@
       });
 
       function applyLang(next) {
+        if (!i18n[next]) next = "en";
         lang = next;
         document.documentElement.lang = next;
         document.title = i18n[next].title;
-        langBtn.textContent = i18n[next].toggle;
+        langSelect.value = next;
 
         document.querySelectorAll("[data-i18n]").forEach((el) => {
           const key = el.dataset.i18n;
@@ -394,14 +606,134 @@
         if (state === "idle") {
           statusText.textContent = i18n[next].status_ready;
         }
+        try { localStorage.setItem("unkeys-lang", next); } catch {}
       }
 
-      langBtn.addEventListener("click", () => {
+      langSelect.addEventListener("change", (e) => {
         clearTimers();
         state = "idle";
         card.dataset.state = "idle";
         text = "";
-        applyLang(lang === "en" ? "ru" : "en");
+        applyLang(e.target.value);
+      });
+
+      const queryLang = new URLSearchParams(location.search).get("lang");
+      let savedLang = null;
+      try { savedLang = localStorage.getItem("unkeys-lang"); } catch {}
+      const initialLang = [queryLang, savedLang].find((code) => code && i18n[code]) || "en";
+      if (initialLang !== "en") {
+        applyLang(initialLang);
+      } else {
+        langSelect.value = "en";
+      }
+
+      // Interactive footer: theme toggle, back to top & voice waveform divider
+      const themeBtn = document.getElementById("theme-toggle");
+      const topBtn = document.getElementById("back-to-top");
+      const waveEl = document.getElementById("footer-wave");
+      const sunIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-17.07 7.07 1.41-1.41m11.32-11.32 1.41-1.41"/></svg>';
+      const moonIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+      function isDarkMode() {
+        const cs = document.documentElement.style.colorScheme;
+        if (cs === "dark") return true;
+        if (cs === "light") return false;
+        return window.matchMedia("(prefers-color-scheme: dark)").matches;
+      }
+
+      function syncThemeIcon() {
+        themeBtn.innerHTML = isDarkMode() ? sunIcon : moonIcon;
+      }
+
+      let savedTheme = null;
+      try { savedTheme = localStorage.getItem("unkeys-theme"); } catch {}
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.style.colorScheme = savedTheme;
+      }
+      syncThemeIcon();
+
+      themeBtn.addEventListener("click", () => {
+        const next = isDarkMode() ? "light" : "dark";
+        document.documentElement.style.colorScheme = next;
+        try { localStorage.setItem("unkeys-theme", next); } catch {}
+        syncThemeIcon();
+      });
+
+      topBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+      });
+
+      // Build delicate rounded waveform divider bars
+      const barCount = 48;
+      const bars = [];
+      for (let i = 0; i < barCount; i++) {
+        const bar = document.createElement("span");
+        bar.className = "footer-wave-bar";
+        const base = 3 + Math.round(Math.abs(Math.sin(i * 0.52)) * 2);
+        bar.style.setProperty("--bar-h", `${base}px`);
+        bar.dataset.base = String(base);
+        waveEl.appendChild(bar);
+        bars.push(bar);
+      }
+
+      function setWaveAt(clientX) {
+        const rect = waveEl.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        const center = ratio * (barCount - 1);
+        bars.forEach((bar, i) => {
+          const dist = Math.abs(i - center);
+          const boost = Math.exp(-(dist * dist) / 14);
+          const height = Number(bar.dataset.base) + boost * 26;
+          bar.style.setProperty("--bar-h", `${Math.min(31, height).toFixed(1)}px`);
+          bar.classList.toggle("is-hot", boost > 0.32);
+        });
+      }
+
+      function resetWave() {
+        bars.forEach((bar) => {
+          bar.style.setProperty("--bar-h", `${bar.dataset.base}px`);
+          bar.classList.remove("is-hot");
+        });
+      }
+
+      let waveRaf = 0;
+      let waveActive = false;
+
+      function pulseWave(ts) {
+        if (!waveActive) return;
+        bars.forEach((bar, i) => {
+          const n = Math.abs(Math.sin(ts * 0.0052 + i * 0.34));
+          const h = 3 + n * 24;
+          bar.style.setProperty("--bar-h", `${h.toFixed(1)}px`);
+          bar.classList.toggle("is-hot", n > 0.55);
+        });
+        waveRaf = requestAnimationFrame(pulseWave);
+      }
+
+      function toggleWavePulse() {
+        if (reducedMotion) return;
+        waveActive = !waveActive;
+        if (waveActive) {
+          waveRaf = requestAnimationFrame(pulseWave);
+        } else {
+          cancelAnimationFrame(waveRaf);
+          resetWave();
+        }
+      }
+
+      waveEl.addEventListener("pointermove", (e) => {
+        if (waveActive) return;
+        setWaveAt(e.clientX);
+      });
+      waveEl.addEventListener("pointerleave", () => {
+        if (!waveActive) resetWave();
+      });
+      waveEl.addEventListener("click", toggleWavePulse);
+      waveEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleWavePulse();
+        }
       });
     })();
   </script>
